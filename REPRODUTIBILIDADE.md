@@ -162,18 +162,32 @@ consultas com aliases excedendo o custo máximo (50 pontos) sendo bloqueadas
 com a mensagem "Custo da consulta excede o limite máximo permitido" — exatamente
 o que a seção "Validação de Segurança e Throttling" do TCC descreve.
 
-## 6. Teste estatístico (REST x DataLoader)
+## 6. Teste estatístico (Welch)
 
 ```bash
 pip install scipy  # se ainda não tiver
 python3 tests/teste_estatistico.py
 ```
 
-Roda um teste-t pareado por carga sobre os CSVs reais de `tests/results/`
-(os mesmos `v2_restc_run*`/`v2_dl_run*` usados na Tabela 1) usando
-`scipy.stats.ttest_rel`. Resultado: só a carga de 50 usuários tem diferença
-estatisticamente significativa (p ≈ 0,016); nas demais cargas a diferença
-está dentro do ruído (p > 0,05).
+Roda, por carga, o teste t de Welch (amostras independentes, variâncias
+possivelmente distintas) sobre os CSVs reais de `tests/results/` (os mesmos
+`v2_restc_run*`, `v2_nat_run*` e `v2_dl_run*` usados na Tabela 1), com
+`scipy.stats.ttest_ind(..., equal_var=False)`. Resultado: REST x DataLoader com
+diferença significativa a 10 usuários (p ≈ 0,041) e a 50 usuários (p ≈ 0,009),
+mas não a 100 e 200 usuários (p > 0,05); Nativo x DataLoader significativo a
+200 usuários (p ≈ 0,003).
+
+## 6.1 Teste de bloqueio de introspecção
+
+Com o `docker compose` no ar:
+
+```bash
+python3 tests/teste_introspeccao.py
+```
+
+Envia consultas `__schema` e `__type` (devem ser bloqueadas) e `__typename`
+(deve ser permitida). Cada caso imprime `[OK ]` ou `[ERRO]`; o script termina
+com código 0 quando os três se comportam como esperado.
 
 ## 7. Mapa: o que no TCC vem de qual comando
 
@@ -184,7 +198,8 @@ está dentro do ruído (p > 0,05).
 | Figura 2 | Passo 4 |
 | "rajadas... retornando 429" / "Custo da consulta excede..." | Passo 5 |
 | Comparação REST x DataLoader (desvio-padrão, "sem teste estatístico") | Passo 2, dados brutos |
-| Teste-t citado como verificação adicional | Passo 6 |
+| Teste t de Welch (Material e Métodos e Resultados) | Passo 6 |
+| Bloqueio de introspecção (`__schema`) | Passo 6.1 |
 
 ## 8. Encerrar o ambiente
 
