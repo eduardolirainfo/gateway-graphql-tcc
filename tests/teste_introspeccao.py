@@ -1,10 +1,3 @@
-"""Teste de bloqueio de introspecção do gateway GraphQL.
-
-Uso (com o docker compose no ar):
-    python tests/teste_introspeccao.py [URL]
-
-URL padrão: http://localhost:8000/graphql
-"""
 import sys
 
 import httpx
